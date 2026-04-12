@@ -1,20 +1,29 @@
-# Virtual Environment
-venv/
-env/
-.env
-
-# Python cache
+# Python
 __pycache__/
+*.py[cod]
+*.so
+.Python
+*.egg-info/
 *.pyc
 *.pyo
+*.egg
+dist/
+build/
+
+# Keep sample outputs but ignore future outputs
+# output/*.jpg  # Uncomment if you don't want to commit outputs
+
+# Virtual environments
+venv/
+env/
+.venv/
 
 # IDE
 .vscode/
 .idea/
+*.swp
 
-# Output files
+# Project specific
+*.mp4
+*.avi
 output/
-
-# OS files
-.DS_Store
-Thumbs.db

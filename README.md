@@ -40,6 +40,14 @@ python src/main.py
 Output images with detected lanes will be saved in `output/` directory.
 
 ## How It Works
+
+## How It Works
+1. Converts video to grayscale
+2. Applies Canny edge detection
+3. Defines region of interest (trapezoid)
+4. Uses Hough transform to detect lines
+5. Overlays detected lanes on original video
+
 1. **Grayscale Conversion** - Simplifies image processing
 2. **Gaussian Blur** - Reduces noise
 3. **Canny Edge Detection** - Identifies edges in the image
@@ -51,6 +59,17 @@ Output images with detected lanes will be saved in `output/` directory.
 - Works best with clear lane markings
 - Requires well-lit conditions
 - Does not handle curved lanes well
+
+## Results
+
+### Before vs After
+
+| Original | Lane Detection |
+|----------|----------------|
+| ![Original](sample_images/road1.jpg) | ![Detected](output/road1_output.jpg) |
+| ![Original](sample_images/road3.jpg) | ![Detected](output/road3_output.jpg) |
+
+The system successfully detects lane markings in various road conditions.
 
 ## Author
 Madhumitha - Portfolio Project
