@@ -39,7 +39,17 @@ python src/main.py
 
 Output images with detected lanes will be saved in `output/` directory.
 
-## How It Works
+## Project Structure
+```
+lane-detection-simulator/
+├── sample_images/       # Input test images
+├── output/             # Processed results
+├── src/
+│   ├── lane_detector.py  # Core lane detection logic
+│   └── main.py          # Batch processing script
+├── README.md
+└── requirements.txt
+```
 
 ## How It Works
 1. Converts video to grayscale
