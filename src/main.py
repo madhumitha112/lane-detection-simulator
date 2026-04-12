@@ -1,5 +1,6 @@
 """
-Main script to run lane detection on sample images.
+Simple batch processing script for lane detection.
+For more options, use lane_detector.py with command-line arguments.
 """
 
 import os
@@ -9,34 +10,37 @@ from lane_detector import process_image
 
 def main():
     """
-    Main execution function.
-    Processes all images in sample_images/ and saves results to output/
+    Batch process all images in sample_images directory.
     """
-    # Define directories
-    input_dir = "sample_images"
-    output_dir = "output"
+    input_dir = 'sample_images'
+    output_dir = 'output'
     
-    # Create output directory if it doesn't exist
+    # Create output directory
     os.makedirs(output_dir, exist_ok=True)
     
-    # Check if input directory exists
-    if not os.path.exists(input_dir):
-        print(f"Error: {input_dir} directory not found!")
-        print("Please create the directory and add road images.")
+    # Auto-detect image files
+    try:
+        all_files = os.listdir(input_dir)
+        image_files = [f for f in all_files if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
+        image_files.sort()
+        
+        if not image_files:
+            print(f"No image files found in {input_dir}/")
+            return
+        
+        print("=" * 60)
+        print("Lane Detection - Batch Processing")
+        print("=" * 60)
+        print(f"Found {len(image_files)} images: {', '.join(image_files)}\n")
+        
+    except FileNotFoundError:
+        print(f"Error: Directory '{input_dir}' not found!")
         return
-    
-    # Get all image files
-    image_files = [f for f in os.listdir(input_dir) 
-                   if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
-    
-    if not image_files:
-        print(f"No images found in {input_dir}/")
-        print("Please add .jpg, .jpeg, or .png files.")
-        return
-    
-    print(f"Found {len(image_files)} image(s) to process...\n")
     
     # Process each image
+    success_count = 0
+    error_count = 0
+    
     for image_file in image_files:
         input_path = os.path.join(input_dir, image_file)
         output_filename = f"{os.path.splitext(image_file)[0]}_output.jpg"
@@ -45,19 +49,19 @@ def main():
         print(f"Processing: {image_file}")
         
         try:
-            # Process the image
             result = process_image(input_path)
-            
-            # Save result
             cv2.imwrite(output_path, result)
-            
             print(f"✓ Saved to: {output_path}\n")
-            
+            success_count += 1
         except Exception as e:
-            print(f"✗ Error processing {image_file}: {str(e)}\n")
+            print(f"✗ Error: {str(e)}\n")
+            error_count += 1
     
+    print("=" * 60)
     print("Processing complete!")
-    print(f"Check the {output_dir}/ directory for results.")
+    print(f"Success: {success_count} | Failed: {error_count}")
+    print(f"Check '{output_dir}/' directory for results")
+    print("=" * 60)
 
 
 if __name__ == "__main__":

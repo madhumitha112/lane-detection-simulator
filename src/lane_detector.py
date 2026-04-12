@@ -5,6 +5,8 @@ Implements core computer vision functions for detecting lane markings in road im
 
 import cv2
 import numpy as np
+import argparse
+import os
 
 
 def convert_to_grayscale(image):
@@ -176,3 +178,130 @@ def process_image(image_path):
     result = draw_lines(image, lines)
     
     return result
+
+
+# ============================================================
+# Command-Line Interface
+# ============================================================
+
+if __name__ == "__main__":
+    # Create argument parser
+    parser = argparse.ArgumentParser(
+        description='ADAS Lane Detection Simulator - Detect lane markings in road images'
+    )
+    
+    parser.add_argument(
+        '--input', 
+        type=str,
+        help='Path to input image file (e.g., sample_images/road1.jpg)'
+    )
+    
+    parser.add_argument(
+        '--output', 
+        type=str, 
+        default='output/',
+        help='Output directory for processed images (default: output/)'
+    )
+    
+    parser.add_argument(
+        '--show', 
+        action='store_true',
+        help='Display the result in a window'
+    )
+    
+    parser.add_argument(
+        '--batch',
+        action='store_true',
+        help='Process all images in sample_images/ directory'
+    )
+    
+    # Parse arguments
+    args = parser.parse_args()
+    
+    # Create output directory if needed
+    os.makedirs(args.output, exist_ok=True)
+    
+    # BATCH MODE
+    if args.batch:
+        print("=" * 60)
+        print("BATCH PROCESSING MODE")
+        print("=" * 60)
+        
+        input_dir = 'sample_images'
+        
+        # Auto-detect all image files
+        try:
+            all_files = os.listdir(input_dir)
+            image_files = [f for f in all_files if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
+            image_files.sort()  # Process in alphabetical order
+            
+            if not image_files:
+                print(f"❌ No image files found in {input_dir}/")
+                exit(1)
+            
+            print(f"📂 Found {len(image_files)} images: {', '.join(image_files)}\n")
+            
+        except FileNotFoundError:
+            print(f"❌ Directory '{input_dir}' not found!")
+            print(f"   Current directory: {os.getcwd()}")
+            exit(1)
+        
+        # Process each image
+        success_count = 0
+        error_count = 0
+        
+        for image_file in image_files:
+            input_path = os.path.join(input_dir, image_file)
+            output_filename = f"{os.path.splitext(image_file)[0]}_output.jpg"
+            output_path = os.path.join(args.output, output_filename)
+            
+            print(f"Processing: {image_file}")
+            
+            try:
+                result = process_image(input_path)
+                cv2.imwrite(output_path, result)
+                print(f"✓ Saved to: {output_path}\n")
+                success_count += 1
+            except Exception as e:
+                print(f"✗ Error: {str(e)}\n")
+                error_count += 1
+        
+        print("=" * 60)
+        print("Processing complete!")
+        print(f"Success: {success_count} | Failed: {error_count}")
+        print(f"Check '{args.output}' directory for results")
+        print("=" * 60)
+    
+    # SINGLE IMAGE MODE
+    elif args.input:
+        print(f"Processing: {args.input}")
+        
+        try:
+            result = process_image(args.input)
+            
+            # Save result
+            filename = os.path.basename(args.input)
+            output_filename = f"{os.path.splitext(filename)[0]}_detected.jpg"
+            output_path = os.path.join(args.output, output_filename)
+            cv2.imwrite(output_path, result)
+            print(f"✓ Saved to: {output_path}")
+            
+            # Show if requested
+            if args.show:
+                cv2.imshow('Lane Detection Result', result)
+                print("\nPress any key to close the window...")
+                cv2.waitKey(0)
+                cv2.destroyAllWindows()
+        
+        except Exception as e:
+            print(f"✗ Error: {str(e)}")
+    
+    # NO ARGUMENTS
+    else:
+        print("Error: Please specify --input <file> or --batch")
+        print("\nUsage examples:")
+        print("  python src/lane_detector.py --input sample_images/road1.jpg")
+        print("  python src/lane_detector.py --batch")
+        print("  python src/lane_detector.py --input road.jpg --show")
+        print("\nFor more options:")
+        print("  python src/lane_detector.py --help")
