@@ -50,6 +50,24 @@ lane-detection-simulator/
 ├── README.md
 └── requirements.txt
 ```
+## Testing
+
+Run unit tests:
+```bash
+python tests/test_lane_detector.py
+```
+
+Run all tests with test runner:
+```bash
+python tests/run_tests.py
+```
+
+Tests cover:
+- Region of Interest masking
+- Canny edge detection
+- Line drawing functionality
+- Full processing pipeline
+- Sample image validation
 
 ## How It Works
 1. Converts video to grayscale
